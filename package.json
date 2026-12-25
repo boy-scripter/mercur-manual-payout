@@ -1,0 +1,87 @@
+{
+  "name": "@acme/mercur-manual-payout",
+  "version": "0.1.0",
+  "description": "Mercur payout provider for teams that pay vendors offline: due payouts after a hold period, one bank transfer for many orders, refund recovery, and payment history.",
+  "license": "MIT",
+  "files": [
+    ".medusa/server",
+    "src/admin",
+    "src/vendor"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./admin": {
+      "import": "./.medusa/server/src/admin/index.mjs",
+      "default": "./.medusa/server/src/admin/index.js"
+    },
+    "./vendor": {
+      "import": "./.medusa/server/src/vendor/index.mjs",
+      "default": "./.medusa/server/src/vendor/index.mjs"
+    },
+    "./.medusa/server/src/modules/*": "./.medusa/server/src/modules/*/index.js",
+    "./modules/*": {
+      "types": "./.medusa/server/src/modules/*/index.d.ts",
+      "default": "./.medusa/server/src/modules/*/index.js"
+    },
+    "./providers/*": {
+      "types": "./.medusa/server/src/providers/*/index.d.ts",
+      "default": "./.medusa/server/src/providers/*/index.js"
+    },
+    "./workflows": "./.medusa/server/src/workflows/index.js",
+    "./*": "./.medusa/server/src/*.js"
+  },
+  "keywords": [
+    "medusa-plugin",
+    "medusa-v2",
+    "mercur",
+    "marketplace",
+    "payout"
+  ],
+  "scripts": {
+    "dev:push": "bun run build && yalc push",
+    "build": "medusa plugin:build && bun run build:dashboards",
+    "build:dashboards": "bun run build:dashboard:admin && bun run build:dashboard:vendor",
+    "build:dashboard:admin": "bun ./node_modules/@mercurjs/cli/dist/index.js dashboard:build --app admin --src src/admin --out .medusa/server/src/admin/index.mjs",
+    "build:dashboard:vendor": "bun ./node_modules/@mercurjs/cli/dist/index.js dashboard:build --app vendor --src src/vendor --out .medusa/server/src/vendor/index.mjs",
+    "dev": "medusa plugin:develop",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p src/admin/tsconfig.json && tsc --noEmit -p src/vendor/tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@medusajs/admin-sdk": "2.23.2",
+    "@medusajs/cli": "2.23.2",
+    "@medusajs/core-flows": "2.23.2",
+    "@medusajs/framework": "2.23.2",
+    "@medusajs/icons": "2.23.2",
+    "@medusajs/medusa": "2.23.2",
+    "@medusajs/types": "2.23.2",
+    "@medusajs/ui": "4.3.2",
+    "@mercurjs/cli": "2.5.0",
+    "@mercurjs/client": "2.5.0",
+    "@mercurjs/dashboard-sdk": "2.5.0",
+    "@mercurjs/dashboard-shared": "2.5.0",
+    "@mercurjs/types": "2.5.0",
+    "@tanstack/react-query": "5.64.2",
+    "@types/node": "^22.0.0",
+    "@types/react": "19",
+    "react": "19",
+    "react-dom": "19",
+    "react-router-dom": "7",
+    "ts-node": "10",
+    "typescript": "5.9.3",
+    "vitest": "^3.0.0",
+    "@mercurjs/core": "2.5.0"
+  },
+  "peerDependencies": {
+    "@medusajs/core-flows": ">=2.22.3 <2.24.0",
+    "@medusajs/framework": ">=2.22.3 <2.24.0",
+    "@medusajs/medusa": ">=2.22.3 <2.24.0",
+    "@mercurjs/core": ">=2.4.1 <3.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

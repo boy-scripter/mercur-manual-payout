@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { BANK_TRANSFER_METHODS, type BankDetailsDto, type SellerBalanceDto } from "../../lib/api-types"
 import { DetailRow } from "../../ui/detail-row"
+import { InfoRow } from "../../ui/info-row"
 import { formatDate, formatDateTime, formatMoney, shortId, toMessage } from "../../ui/format"
 import { ROOT_KEY, manualPayouts } from "../lib/client"
 import { Field, TransferFields, createTransferValues } from "./transfer-fields"
@@ -19,12 +20,12 @@ const BankDetails = ({ details }: { readonly details: BankDetailsDto | null }) =
     ["IFSC", details?.ifsc],
   ] as const
   return (
-    <div className="bg-ui-bg-subtle flex flex-col gap-y-2 rounded-lg p-4" data-testid="manual-payout-bank-details">
+    <div className="bg-ui-bg-subtle flex flex-col gap-y-1 rounded-lg p-4" data-testid="manual-payout-bank-details">
       <Heading level="h3">Pay to</Heading>
       {rows.map(([label, value]) => (
-        <DetailRow key={label} label={label}>
+        <InfoRow key={label} label={label}>
           {value ? <span className="flex items-center gap-x-2">{value}<Copy content={value} /></span> : "Missing"}
-        </DetailRow>
+        </InfoRow>
       ))}
       {details?.updated_at ? (
         <Text size="xsmall" className="text-ui-fg-muted">

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { IFSC_MESSAGE, INDIA } from "../../lib/api-types"
 import { type SellerBankDetails, isIfscOrEmpty, readBankDetails } from "../../ui/bank-fields"
-import { DetailRow } from "../../ui/detail-row"
+import { InfoRow } from "../../ui/info-row"
 import { toMessage } from "../../ui/format"
 import { MERCUR_SELLERS_KEY, ROOT_KEY, sellerPaymentDetails } from "../lib/client"
 import { Field } from "./transfer-fields"
@@ -70,13 +70,13 @@ export const SellerBankSection = ({ data }: { readonly data?: unknown }) => {
   if (!details?.isIndia) return null
 
   return (
-    <div className="flex flex-col gap-y-2 px-6 py-4" data-testid="seller-bank-section">
-      <DetailRow label="Bank">{details.bankName || "-"}</DetailRow>
-      <DetailRow label="Account number">{details.accountNumber || "-"}</DetailRow>
-      <DetailRow label="IFSC">{details.ifsc || "-"}</DetailRow>
+    <div className="flex flex-col gap-y-1 px-6 py-4" data-testid="seller-bank-section">
+      <InfoRow label="Bank">{details.bankName || "-"}</InfoRow>
+      <InfoRow label="Account number">{details.accountNumber || "-"}</InfoRow>
+      <InfoRow label="IFSC">{details.ifsc || "-"}</InfoRow>
       <Drawer open={isOpen} onOpenChange={setIsOpen}>
         <Drawer.Trigger asChild>
-          <Button size="small" variant="secondary" className="self-start" data-testid="seller-bank-edit">Edit bank and IFSC</Button>
+          <Button size="small" variant="secondary" className="mt-2 self-start" data-testid="seller-bank-edit">Edit bank and IFSC</Button>
         </Drawer.Trigger>
         <Drawer.Content>
           <Drawer.Header>

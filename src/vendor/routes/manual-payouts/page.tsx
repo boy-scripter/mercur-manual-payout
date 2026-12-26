@@ -26,7 +26,7 @@ const BalanceSummary = ({ balance }: { readonly balance: SellerBalanceDto }) => 
       <DetailRow label="Expected payment" strong>{money(balance.net)}</DetailRow>
       {!balance.has_bank_details ? (
         <InlineTip label="Add your bank details" variant="warning">
-          Enter the account holder, account number and IFSC (as routing number) in your store settings to be paid.
+          Enter the account holder, account number and IFSC under Payment Details in your store settings to be paid.
         </InlineTip>
       ) : null}
     </div>

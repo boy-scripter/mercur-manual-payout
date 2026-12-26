@@ -2,7 +2,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { PayoutStatus } from "@mercurjs/types"
 import { z } from "zod"
 import type { ManualPayoutModuleService } from "../modules/manual-payout"
-import type { BalanceDto, BankDetailsDto, DuePayoutDto, OpenDebitDto, SellerBalanceDto } from "./api-types"
+import { type BalanceDto, type BankDetailsDto, type DuePayoutDto, IFSC_PATTERN, type OpenDebitDto, type SellerBalanceDto } from "./api-types"
 import { MANUAL_PAYOUT_MODULE } from "./constants"
 import { fromMinor, toMinor } from "./money"
 import { amountValue, dateValue, fetchAll, fetchByIds, unique } from "./query"
@@ -56,7 +56,7 @@ export interface PayoutAccountOwner {
 }
 
 export const canReceiveBankTransfer = (details: BankDetailsDto | null): boolean =>
-  !!details?.account_number && !!details.ifsc && !!details.holder_name
+  !!details?.account_number && !!details.holder_name && IFSC_PATTERN.test(details.ifsc ?? "")
 
 const ACCOUNT_FIELDS = [
   "id",

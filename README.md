@@ -57,7 +57,12 @@ Then run `npx medusa db:migrate`.
 
 - **Start date.** Orders delivered before the first run are ignored, because you probably paid them already. Moving the
   date back under Settings adds older orders: check that they are really unpaid.
-- **IFSC.** Mercur has no IFSC field. Vendors enter it as the **routing number** in their payment details.
+- **Bank name and IFSC.** Mercur's forms lack both. This plugin adds them to the vendor's registration and Payment Details
+  forms, and to the Payment Details card of a store in admin. They are saved in Mercur's own `bank_name` and
+  `routing_number` columns. The IFSC is saved only when the country is India.
+- **Workflow hooks.** The plugin uses the `paymentDetailsUpdated` hook of `updateSellerPaymentDetailsWorkflow` and the
+  `sellerAccountCreated` hook of `createSellerAccountWorkflow`. Medusa allows one handler per hook, so your app cannot
+  add its own handler to these two.
 - **Taxes.** No TDS or GST TCS rate is built in. Finance decides and types the deduction.
 - **Retry button.** Mercur's own Payouts page has a Retry button for payouts on hold. It only checks that the order is
   fulfilled, so it skips the delivery and hold checks of this plugin.

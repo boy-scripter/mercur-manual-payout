@@ -45,7 +45,7 @@ function assertPrecision(amount: number, currency: string): void {
 function assertCanPay(owner: PayoutAccountOwner, method: PaymentMethod, net: number): void {
   const needsBankDetails = net > 0 && BANK_TRANSFER_METHODS.includes(method)
   if (needsBankDetails && !canReceiveBankTransfer(owner.bankDetails)) {
-    throw invalidInput("The vendor's account holder, account number or IFSC is missing")
+    throw invalidInput("The vendor's account holder, account number or IFSC is missing or not valid")
   }
 }
 

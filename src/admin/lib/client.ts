@@ -21,6 +21,18 @@ type AdminSettlementResponse = SettlementResponse<AdminSettlementDto>
 /** Hand-written because a plugin has no host app to run Mercur's codegen in. `mutate` is POST, `query` is GET. */
 interface ManualPayoutAdminClient {
   readonly admin: {
+    /** Mercur's own route. The extra fields are saved by this plugin. */
+    readonly sellers: {
+      readonly $id: {
+        readonly paymentDetails: {
+          mutate(input: {
+            readonly $id: string
+            readonly country_code: string
+            readonly additional_data: { readonly bank_name: string; readonly ifsc: string }
+          }): Promise<unknown>
+        }
+      }
+    }
     readonly manualPayouts: {
       readonly balances: {
         query(): Promise<BalancesResponse>
@@ -51,6 +63,10 @@ const client: ManualPayoutAdminClient = createClient({
 })
 
 export const manualPayouts = client.admin.manualPayouts
+export const sellerPaymentDetails = client.admin.sellers.$id.paymentDetails
+
+/** Query key of Mercur's own store pages. */
+export const MERCUR_SELLERS_KEY = ["sellers"] as const
 
 export const ROOT_KEY = ["manual-payouts"] as const
 export const HISTORY_KEY = [...ROOT_KEY, "history"] as const

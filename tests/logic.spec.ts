@@ -1,6 +1,7 @@
 import { PayoutStatus } from "@mercurjs/types"
 import { describe, expect, it } from "vitest"
 import { buildBalances } from "../src/lib/balances"
+import { bankFieldsSchema, isErasingIfsc, toBankColumns } from "../src/lib/bank-fields"
 import { toCsv } from "../src/lib/csv"
 import { type OrderDelivery, getOrderReadiness, getScanWindow } from "../src/lib/due-window"
 import { hasValidPrecision, toMinor } from "../src/lib/money"
@@ -122,5 +123,28 @@ describe("money, csv and input", () => {
     expect(() => parseInput(paymentSchema, body)).toThrow("UTR")
     expect(() => parseInput(paymentSchema, { ...body, reference: "U", deduction: 1 })).toThrow("reason")
     expect(() => parseInput(paymentSchema, { ...body, reference: "U", paid_on: "2999-01-01" })).toThrow("future")
+  })
+})
+
+describe("bank fields", () => {
+  it("cleans the IFSC and stores it only for India", () => {
+    const fields = parseInput(bankFieldsSchema, { bank_name: " HDFC Bank ", ifsc: " hdfc0001234 ", other_plugin: 1 })
+    expect(toBankColumns(fields, "IN")).toEqual({ bank_name: "HDFC Bank", routing_number: "HDFC0001234" })
+    expect(toBankColumns(fields, "us")).toEqual({ bank_name: "HDFC Bank" })
+  })
+
+  it("clears empty fields and leaves missing fields alone", () => {
+    expect(toBankColumns(parseInput(bankFieldsSchema, { bank_name: "", ifsc: "" }), "in")).toEqual({ bank_name: null, routing_number: null })
+    expect(toBankColumns(parseInput(bankFieldsSchema, {}), "in")).toEqual({})
+  })
+
+  it("refuses a wrong IFSC", () => {
+    expect(() => parseInput(bankFieldsSchema, { ifsc: "HDFC1001234" })).toThrow("valid 11-character IFSC")
+  })
+
+  it("spots a form that would erase the IFSC", () => {
+    expect(isErasingIfsc({ country_code: "in", routing_number: null })).toBe(true)
+    expect(isErasingIfsc({ country_code: "gb", routing_number: null })).toBe(false)
+    expect(isErasingIfsc({ country_code: "in" })).toBe(false)
   })
 })

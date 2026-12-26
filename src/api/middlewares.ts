@@ -1,5 +1,6 @@
 import { type MiddlewareRoute, defineMiddlewares } from "@medusajs/framework/http"
 import { requirePermission } from "@mercurjs/core/api/utils/permissions-middleware"
+import { keepIfsc, validateBankFields } from "./bank-fields-middleware"
 
 const ADMIN_VIEW = [
   "/admin/manual-payouts/balances",
@@ -36,5 +37,9 @@ export default defineMiddlewares({
     // The export holds full bank account numbers, so it needs the right to pay.
     protect("/admin/manual-payouts/export", "GET", "edit"),
     ...VENDOR_VIEW.map((matcher) => protect(matcher, "GET", "view")),
+    // Mercur's own routes, which also carry this plugin's bank name and IFSC fields.
+    { matcher: "/vendor/sellers", method: ["POST"], middlewares: [validateBankFields] },
+    { matcher: "/vendor/sellers/:id/payment-details", method: ["POST"], middlewares: [validateBankFields, keepIfsc] },
+    { matcher: "/admin/sellers/:id/payment-details", method: ["POST"], middlewares: [validateBankFields, keepIfsc] },
   ],
 })

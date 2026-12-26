@@ -98,8 +98,8 @@ export const PaymentForm = ({ balance, bankDetails, onDone }: PaymentFormProps) 
     <div className="flex flex-col gap-y-6">
       <BankDetails details={bankDetails} />
       {isBlockedByBank ? (
-        <InlineTip label="Bank details missing" variant="warning">
-          The vendor must add the account holder, account number and IFSC (as routing number) in their store settings.
+        <InlineTip label="Bank details missing or not valid" variant="warning">
+          An account holder, account number and valid IFSC are needed. The vendor can add them in their store settings, or you can on the vendor's store page.
         </InlineTip>
       ) : null}
 

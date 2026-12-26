@@ -15,11 +15,16 @@ export const PAYMENT_METHOD_LABELS: Readonly<Record<PaymentMethod, string>> = {
 /** These cannot be sent without an account number and IFSC. */
 export const BANK_TRANSFER_METHODS: readonly PaymentMethod[] = ["neft", "rtgs", "imps"]
 
+export const INDIA = "in"
+/** Four letters, a zero, then six letters or digits. */
+export const IFSC_PATTERN = /^[A-Z]{4}0[A-Z0-9]{6}$/i
+export const IFSC_MESSAGE = "Enter a valid 11-character IFSC, for example HDFC0001234"
+
 export interface BankDetailsDto {
   readonly holder_name: string | null
   readonly bank_name: string | null
   readonly account_number: string | null
-  /** Mercur has no IFSC field, so vendors save it as the routing number. */
+  /** Stored in Mercur's `routing_number` column. This plugin adds the IFSC field to the forms. */
   readonly ifsc: string | null
   readonly updated_at: string | null
 }

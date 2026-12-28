@@ -1,4 +1,4 @@
-# @acme/mercur-manual-payout
+# @xross-dev/mercur-manual-payout
 
 A Mercur payout provider for teams that pay vendors **offline** (NEFT, RTGS, IMPS, UPI, cheque, cash).
 The plugin works out who is owed what. Your team makes the bank transfer, then records the UTR.
@@ -11,12 +11,12 @@ Needs Mercur `>=2.4.1` and Medusa `>=2.22.3 <2.24.0`.
 ```ts
 // medusa-config.ts
 export default defineConfig(withMercur({
-  plugins: [{ resolve: "@acme/mercur-manual-payout", options: {} }],
+  plugins: [{ resolve: "@xross-dev/mercur-manual-payout", options: {} }],
   modules: [
     {
       resolve: "@mercurjs/core/modules/payout",
       options: {
-        providers: [{ resolve: "@acme/mercur-manual-payout/providers/manual", id: "manual" }],
+        providers: [{ resolve: "@xross-dev/mercur-manual-payout/providers/manual", id: "manual" }],
       },
     },
   ],

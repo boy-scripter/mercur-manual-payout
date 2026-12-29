@@ -2,11 +2,12 @@ import { PayoutStatus } from "@mercurjs/types"
 import { describe, expect, it } from "vitest"
 import { buildBalances } from "../src/lib/balances"
 import { bankFieldsSchema, isErasingIfsc, toBankColumns } from "../src/lib/bank-fields"
+import { isCheckDue } from "../src/lib/check-interval"
 import { toCsv } from "../src/lib/csv"
 import { type OrderDelivery, getOrderReadiness, getScanWindow } from "../src/lib/due-window"
 import { hasValidPrecision, toMinor } from "../src/lib/money"
 import { needsRecalculation } from "../src/lib/refund-rules"
-import { parseInput, paymentSchema } from "../src/lib/schemas"
+import { parseInput, paymentSchema, settingsSchema } from "../src/lib/schemas"
 import { planSettlement } from "../src/lib/settlement-plan"
 
 const day = (value: number): Date => new Date(Date.UTC(2026, 11, value))
@@ -146,5 +147,36 @@ describe("bank fields", () => {
     expect(isErasingIfsc({ country_code: "in", routing_number: null })).toBe(true)
     expect(isErasingIfsc({ country_code: "gb", routing_number: null })).toBe(false)
     expect(isErasingIfsc({ country_code: "in" })).toBe(false)
+  })
+})
+
+describe("isCheckDue", () => {
+  const now = new Date(Date.UTC(2026, 11, 29, 10, 0, 0))
+  const minutesAgo = (minutes: number): Date => new Date(now.getTime() - minutes * 60_000)
+
+  it("is due when it never ran", () => {
+    expect(isCheckDue(null, 15, now)).toBe(true)
+  })
+
+  it("waits until the saved interval has passed", () => {
+    expect(isCheckDue(minutesAgo(14), 15, now)).toBe(false)
+    expect(isCheckDue(minutesAgo(15), 15, now)).toBe(true)
+    expect(isCheckDue(minutesAgo(90), 120, now)).toBe(false)
+  })
+})
+
+describe("settingsSchema check_minutes", () => {
+  const base = { enabled: true, hold_days: 7, start_date: "2026-12-01" }
+
+  it("accepts 1 to 1440 whole minutes", () => {
+    expect(settingsSchema.safeParse({ ...base, check_minutes: 1 }).success).toBe(true)
+    expect(settingsSchema.safeParse({ ...base, check_minutes: 1440 }).success).toBe(true)
+  })
+
+  it("rejects 0, fractions, too large and missing values", () => {
+    for (const check_minutes of [0, 1.5, 1441]) {
+      expect(settingsSchema.safeParse({ ...base, check_minutes }).success).toBe(false)
+    }
+    expect(settingsSchema.safeParse(base).success).toBe(false)
   })
 })

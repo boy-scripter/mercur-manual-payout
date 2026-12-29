@@ -8,6 +8,11 @@ export const SETTINGS_ID = "mpset_default"
 export const DEFAULT_HOLD_DAYS = 7
 export const MAX_HOLD_DAYS = 90
 
+/** How often the scheduled pass looks for due orders and refunds. Set in the settings, in minutes. */
+export const DEFAULT_CHECK_MINUTES = 15
+export const MIN_CHECK_MINUTES = 1
+export const MAX_CHECK_MINUTES = 1440
+
 /** An order is due only when every ordered unit has been delivered. */
 export const REQUIRED_FULFILLMENT_STATUS = "delivered"
 

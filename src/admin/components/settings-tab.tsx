@@ -7,19 +7,25 @@ import { ROOT_KEY, SETTINGS_KEY, manualPayouts } from "../lib/client"
 import { Field } from "./transfer-fields"
 
 const MAX_HOLD_DAYS = 90
+const MIN_CHECK_MINUTES = 1
+const MAX_CHECK_MINUTES = 1440
 
 const SettingsForm = ({ settings }: { readonly settings: SettingsDto }) => {
   const queryClient = useQueryClient()
   const [enabled, setEnabled] = useState(settings.enabled)
   const [holdText, setHoldText] = useState(String(settings.hold_days))
+  const [checkText, setCheckText] = useState(String(settings.check_minutes))
   const [startDate, setStartDate] = useState(settings.start_date)
 
   const holdDays = Number(holdText)
   const isHoldValid = holdText !== "" && Number.isInteger(holdDays) && holdDays >= 0 && holdDays <= MAX_HOLD_DAYS
+  const checkMinutes = Number(checkText)
+  const isCheckValid =
+    checkText !== "" && Number.isInteger(checkMinutes) && checkMinutes >= MIN_CHECK_MINUTES && checkMinutes <= MAX_CHECK_MINUTES
   const isStartEarlier = startDate !== "" && startDate < settings.start_date
 
   const save = useMutation({
-    mutationFn: () => manualPayouts.settings.mutate({ enabled, hold_days: holdDays, start_date: startDate }),
+    mutationFn: () => manualPayouts.settings.mutate({ enabled, hold_days: holdDays, check_minutes: checkMinutes, start_date: startDate }),
     onSuccess: (data) => {
       queryClient.setQueryData(SETTINGS_KEY, data)
       toast.success("Settings saved")
@@ -45,6 +51,17 @@ const SettingsForm = ({ settings }: { readonly settings: SettingsDto }) => {
             data-testid="manual-payout-hold"
           />
         </Field>
+        <Field id="manual-payout-check" label="Check every (minutes)">
+          <Input
+            id="manual-payout-check"
+            type="number"
+            min={MIN_CHECK_MINUTES}
+            max={MAX_CHECK_MINUTES}
+            value={checkText}
+            onChange={(event) => setCheckText(event.target.value)}
+            data-testid="manual-payout-check"
+          />
+        </Field>
         <Field id="manual-payout-start" label="Only orders delivered from">
           <Input
             id="manual-payout-start"
@@ -61,12 +78,13 @@ const SettingsForm = ({ settings }: { readonly settings: SettingsDto }) => {
         </InlineTip>
       ) : null}
       <Text size="small" className="text-ui-fg-subtle">
-        A new hold period applies to orders that are not on the due list yet.
+        A new hold period applies to orders that are not on the due list yet. A new check interval applies from the next
+        check (1 to 1440 minutes).
       </Text>
       <div>
         <Button
           size="small"
-          disabled={!isHoldValid || startDate === ""}
+          disabled={!isHoldValid || !isCheckValid || startDate === ""}
           isLoading={save.isPending}
           onClick={() => save.mutate()}
           data-testid="manual-payout-settings-save"
@@ -101,7 +119,9 @@ export const SettingsTab = () => {
       <SettingsForm settings={settings} />
       <div className="border-ui-border-base flex items-center justify-between gap-x-4 border-t pt-4">
         <Text size="small" className="text-ui-fg-subtle">
-          {settings.last_run_at ? `Last checked ${formatDateTime(settings.last_run_at)}. Runs every 15 minutes.` : "Not checked yet. Runs every 15 minutes."}
+          {settings.last_run_at
+            ? `Last checked ${formatDateTime(settings.last_run_at)}. Runs every ${settings.check_minutes} minutes.`
+            : `Not checked yet. Runs every ${settings.check_minutes} minutes.`}
         </Text>
         <Button size="small" variant="secondary" isLoading={run.isPending} onClick={() => run.mutate()} data-testid="manual-payout-run">
           Check now

@@ -27,6 +27,7 @@ class ManualPayoutModuleService extends MedusaService({ ManualPayoutSetting, Man
       id: SETTINGS_ID,
       enabled: input.enabled,
       hold_days: input.hold_days,
+      check_minutes: input.check_minutes,
       ...startChange,
     })
   }

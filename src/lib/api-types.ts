@@ -105,6 +105,8 @@ export interface AdminSettlementDto extends SettlementDto {
 export interface SettingsDto {
   readonly enabled: boolean
   readonly hold_days: number
+  /** Minutes between scheduled passes. */
+  readonly check_minutes: number
   readonly start_date: string
   readonly last_run_at: string | null
   readonly last_error: string | null
@@ -175,5 +177,6 @@ export interface RepaymentBody {
 export interface SettingsBody {
   readonly enabled: boolean
   readonly hold_days: number
+  readonly check_minutes: number
   readonly start_date: string
 }

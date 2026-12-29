@@ -51,6 +51,7 @@ export function toSettingsDto(row: SettingRow): SettingsDto {
   return {
     enabled: row.enabled,
     hold_days: row.hold_days,
+    check_minutes: row.check_minutes,
     start_date: row.start_date.toISOString().slice(0, ISO_DATE_LENGTH),
     last_run_at: row.last_run_at?.toISOString() ?? null,
     last_error: row.last_error,

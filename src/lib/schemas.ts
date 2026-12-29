@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { PAYMENT_METHODS } from "./api-types"
-import { MAX_HOLD_DAYS } from "./constants"
+import { MAX_CHECK_MINUTES, MAX_HOLD_DAYS, MIN_CHECK_MINUTES } from "./constants"
 import { invalidInput } from "./errors"
 
 const MAX_PAYOUTS_PER_PAYMENT = 500
@@ -49,6 +49,7 @@ export const voidSchema = z.strictObject({ reason: text })
 export const settingsSchema = z.strictObject({
   enabled: z.boolean(),
   hold_days: z.number().int().min(0).max(MAX_HOLD_DAYS),
+  check_minutes: z.number().int().min(MIN_CHECK_MINUTES).max(MAX_CHECK_MINUTES),
   start_date: isoDate,
 })
 

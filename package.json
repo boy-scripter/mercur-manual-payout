@@ -1,6 +1,6 @@
 {
   "name": "@xross-dev/mercur-manual-payout",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mercur payout provider for teams that pay vendors offline: due payouts after a hold period, one bank transfer for many orders, refund recovery, and payment history.",
   "license": "MIT",
   "files": [
